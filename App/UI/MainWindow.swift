@@ -1,13 +1,14 @@
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case headset, mouse, profiles, automation, battery, settings
+    case headset, mouse, camera, profiles, automation, battery, settings
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .headset: "BlackShark V3 Pro"
         case .mouse: "Attack Shark X6"
+        case .camera: "Câmera"
         case .profiles: "Perfis"
         case .automation: "Automação"
         case .battery: "Bateria"
@@ -19,6 +20,7 @@ enum Page: String, CaseIterable, Identifiable {
         switch self {
         case .headset: "headphones"
         case .mouse: "computermouse"
+        case .camera: "web.camera"
         case .profiles: "square.stack.3d.up"
         case .automation: "wand.and.stars"
         case .battery: "battery.75percent"
@@ -45,6 +47,7 @@ struct MainWindow: View {
                               battery: model.headset.snapshot.battery, tint: Theme.headsetTint)
                     deviceRow(.mouse, connected: model.mouse.snapshot.connected,
                               battery: model.mouse.snapshot.battery, tint: Theme.mouseTint)
+                    cameraRow
                 }
                 Section("SharkBar") {
                     ForEach([Page.profiles, .automation, .battery, .settings]) { p in
@@ -56,11 +59,27 @@ struct MainWindow: View {
             .navigationSplitViewColumnWidth(min: 210, ideal: 230)
             .safeAreaInset(edge: .bottom) { profileFooter }
         } detail: {
+            detail
+                .background(.background)
+                .navigationTitle(nav.page.title)
+        }
+        // sharkbar://open/<página> — usado por atalhos, widgets e links.
+        .onOpenURL { url in
+            if let p = Page(rawValue: url.lastPathComponent) { nav.page = p }
+        }
+    }
+
+    /// A página da câmera rola só os controles (a prévia fica fixa); as outras rolam inteiras.
+    @ViewBuilder private var detail: some View {
+        if nav.page == .camera {
+            CameraPage()
+        } else {
             ScrollView {
                 Group {
                     switch nav.page {
                     case .headset: HeadsetPage()
                     case .mouse: MousePage()
+                    case .camera: EmptyView()
                     case .profiles: ProfilesPage()
                     case .automation: AutomationPage()
                     case .battery: BatteryPage()
@@ -71,12 +90,6 @@ struct MainWindow: View {
                 .frame(maxWidth: 760, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }
-            .background(.background)
-            .navigationTitle(nav.page.title)
-        }
-        // sharkbar://open/<página> — usado por atalhos, widgets e links.
-        .onOpenURL { url in
-            if let p = Page(rawValue: url.lastPathComponent) { nav.page = p }
         }
     }
 
@@ -91,6 +104,19 @@ struct MainWindow: View {
         }
         .padding(.vertical, 2)
         .tag(page)
+    }
+
+    private var cameraRow: some View {
+        HStack(spacing: 10) {
+            DeviceGlyph(symbol: Page.camera.symbol, tint: Theme.cameraTint, size: 26, dimmed: !model.camera.connected)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(model.camera.name ?? "Câmera").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Text(model.camera.connected ? "Conectada" : "Desconectada")
+                    .font(.system(size: 10)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+        .tag(Page.camera)
     }
 
     private var profileFooter: some View {

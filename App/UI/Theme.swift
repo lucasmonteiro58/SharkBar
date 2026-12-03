@@ -6,6 +6,7 @@ enum Theme {
     static let neon = Color(red: 0.27, green: 0.96, blue: 0.55)
     static let headsetTint = Color(red: 0.25, green: 0.62, blue: 1.0)
     static let mouseTint = Color(red: 0.62, green: 0.45, blue: 1.0)
+    static let cameraTint = Color(red: 1.0, green: 0.55, blue: 0.25)
 
     /// Fundos opacos que acompanham claro/escuro.
     static let windowBackground = Color(nsColor: .windowBackgroundColor)

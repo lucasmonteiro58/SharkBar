@@ -9,6 +9,7 @@ final class AppModel: ObservableObject {
 
     let headset: HeadsetController
     let mouse: MouseController
+    let camera: CameraController
     let settings: AppSettings
     let profiles: ProfileStore
     let eqLibrary: EQLibrary
@@ -40,6 +41,7 @@ final class AppModel: ObservableObject {
         LegacyMigration.run()
         headset = HeadsetController()
         mouse = MouseController()
+        camera = CameraController()
         settings = AppSettings()
         profiles = ProfileStore()
         eqLibrary = EQLibrary()
@@ -62,9 +64,10 @@ final class AppModel: ObservableObject {
 
         appWatcher.onApp = { [weak self] in self?.appActivated($0) }
         appWatcher.start()
+        camera.start()
 
         // Repassa mudanças dos filhos para quem observa o AppModel.
-        for pub in [headset.objectWillChange, mouse.objectWillChange, settings.objectWillChange,
+        for pub in [headset.objectWillChange, mouse.objectWillChange, camera.objectWillChange, settings.objectWillChange,
                     profiles.objectWillChange, history.objectWillChange] {
             pub.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
         }

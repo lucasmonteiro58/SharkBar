@@ -59,6 +59,19 @@ Um clique abre um painel com os controles rápidos.
 | 💡 Iluminação | desligada, fixa, respirando, cor do DPI; velocidade e cor |
 | 😴 Energia | tempo para dormir, sono profundo, debounce |
 
+### 📷 Anker PowerConf C200 (webcam USB)
+Sem o AnkerWork no Mac: o SharkBar ajusta a câmera pelos controles UVC padrão. Ela não aparece na barra de menu, só no popover (quando conectada) e na página **Câmera**, com prévia ao vivo fixa no topo.
+
+| | |
+|---|---|
+| 🔭 Enquadramento | campo de visão 95° · 78° · 65°, zoom digital 1–4×, mover o recorte ±10° |
+| 🎨 Imagem | brilho, contraste, saturação, nitidez, gama |
+| ☀️ Exposição e cor | exposição e balanço de branco (2300–6500 K) automáticos ou manuais, anti-flicker 50/60 Hz |
+| 🎯 Foco | automático ou manual |
+| 💾 Memória | reaplica seus ajustes sempre que a câmera conecta |
+
+Microfone (ângulo de captação, redução de ruído) e firmware usam o protocolo próprio da Anker e continuam só no AnkerWork.
+
 ### 🧩 Widgets de mesa
 | Widget | Tamanhos | O que tem |
 |---|---|---|
@@ -156,6 +169,18 @@ então o app guarda o estado e reenvia o relatório completo a cada mudança.
 | `0x09` | 3 × 64 B | macro (experimental): bloco de 128 B com repetições, eventos `(atraso/10 \| flag, tecla HID)` e checksum |
 
 O dongle confirma com o input report `03 10 50 00 <id>` e envia `03 10 40 01 <bateria/10>` como heartbeat.
+</details>
+
+<details>
+<summary><b>Anker PowerConf C200</b> (UVC <code>291a:3369</code>)</summary>
+
+Requisições de controle UVC 1.1 (`GET_CUR/MIN/MAX/RES/DEF`, `SET_CUR`) no endpoint 0, para o Camera Terminal (id 1)
+e a Processing Unit (id 2) da interface VideoControl. Funciona com a câmera em uso por outro app.
+Os controles disponíveis vêm do `bmControls` dos descritores. O campo de visão do AnkerWork é recorte digital:
+zoom = tan(47,5°) / tan(fov/2) → 100, 135 e 171. A unidade de extensão `a29e7641-de04-47e3-8b2b-f4341aff003b`
+(id 6) é um canal proprietário de 60 bytes e não é usada.
+
+O dongle do Attack Shark também usa o fabricante `0x291A`, por isso a câmera é reconhecida pelo produto.
 </details>
 
 ## 🙏 Créditos

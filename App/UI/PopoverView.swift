@@ -9,6 +9,7 @@ struct PopoverView: View {
             header
             HeadsetQuickCard()
             MouseQuickCard()
+            if model.camera.connected { CameraQuickCard() }
             footer
         }
         .padding(12)
